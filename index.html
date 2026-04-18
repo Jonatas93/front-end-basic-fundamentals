@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<!-- DOCTYPE informa ao navegador que este é um documento HTML5 -->
+
+<html lang="pt-BR">
+<!-- <html> é a raiz do documento. lang="pt-BR" define o idioma como português do Brasil -->
+
+<head>
+  <!-- <head> contém configurações do documento, não aparece na tela -->
+
+  <meta charset="UTF-8" />
+  <!-- charset UTF-8 permite usar acentos e caracteres especiais do português -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- viewport garante que a página se adapte corretamente em celulares e tablets -->
+
+  <title>Média de Alunos</title>
+  <!-- <title> define o texto que aparece na aba do navegador -->
+
+  <style>
+    /* ============================================================
+       ESTILOS CSS
+       CSS (Cascading Style Sheets) controla a aparência visual.
+       Seletores como body, h1, .classe definem quem será estilizado.
+    ============================================================ */
+
+    * {
+      /* O seletor * (asterisco) aplica estilo a TODOS os elementos da página */
+      box-sizing: border-box;
+      /* box-sizing: border-box faz com que padding e border sejam incluídos
+         no tamanho total do elemento, evitando "estourar" o layout */
+    }
+
+    body {
+      /* body é o corpo visível da página */
+      font-family: Arial, sans-serif;
+      /* define a fonte padrão do texto */
+      background-color: #f0f2f5;
+      /* cor de fundo cinza claro para a página inteira */
+      display: flex;
+      /* ativa o Flexbox no body para centralizar o conteúdo */
+      justify-content: center;
+      /* centraliza horizontalmente */
+      align-items: flex-start;
+      /* alinha no topo verticalmente */
+      min-height: 100vh;
+      /* min-height: 100vh garante que o body ocupe ao menos 100% da altura da tela */
+      margin: 0;
+      /* remove a margem padrão que o navegador coloca no body */
+      padding: 2rem 1rem;
+      /* espaço interno: 2rem no topo/baixo, 1rem nas laterais */
+    }
+
+    .container {
+      /* .container é uma classe CSS — aplicada com class="container" no HTML */
+      width: 100%;
+      /* ocupa toda a largura disponível */
+      max-width: 500px;
+      /* mas nunca passa de 500px — boa prática para legibilidade */
+    }
+
+    h1 {
+      /* estilo do título principal <h1> */
+      font-size: 1.4rem;
+      /* tamanho da fonte em rem (relativo ao tamanho base do navegador) */
+      color: #1a1a2e;
+      /* cor azul escuro */
+      margin-bottom: 0.25rem;
+      /* espaço abaixo do título */
+    }
+
+    .subtitulo {
+      /* classe para o texto menor abaixo do título */
+      font-size: 0.875rem;
+      /* 0.875rem = 14px no padrão de 16px */
+      color: #666;
+      /* cinza médio */
+      margin-bottom: 1.5rem;
+      /* espaço abaixo do subtítulo */
+    }
+
+    .card {
+      /* card é o "cartão" branco com borda arredondada */
+      background-color: #ffffff;
+      /* fundo branco */
+      border-radius: 12px;
+      /* arredonda os cantos com 12px */
+      padding: 1.5rem;
+      /* espaço interno de 1.5rem em todos os lados */
+      border: 1px solid #e0e0e0;
+      /* borda fina cinza ao redor */
+      margin-bottom: 1rem;
+      /* espaço abaixo do card */
+    }
+
+    .aluno-linha {
+      /* classe para a linha de cada aluno (nome + nota) */
+      display: flex;
+      /* ativa Flexbox para colocar os campos lado a lado */
+      gap: 8px;
+      /* espaço de 8px entre os itens dentro do flex */
+      margin-bottom: 10px;
+      /* espaço abaixo de cada linha */
+      align-items: center;
+      /* centraliza verticalmente os campos na linha */
+    }
+
+    .aluno-linha input[type="text"] {
+      /* seletor específico para inputs de texto dentro de .aluno-linha */
+      flex: 2;
+      /* ocupa 2 partes do espaço disponível (nome é maior que nota) */
+    }
+
+    .aluno-linha input[type="number"] {
+      /* seletor específico para inputs de número */
+      flex: 1;
+      /* ocupa 1 parte do espaço disponível */
+    }
+
+    input {
+      /* estilo geral para todos os campos de entrada */
+      padding: 8px 10px;
+      /* espaço interno: 8px vertical, 10px horizontal */
+      border: 1px solid #ccc;
+      /* borda cinza */
+      border-radius: 6px;
+      /* cantos levemente arredondados */
+      font-size: 0.9rem;
+      /* fonte levemente menor */
+      width: 100%;
+      /* ocupa toda a largura do container pai */
+      outline: none;
+      /* remove o contorno padrão do navegador ao focar */
+      transition: border-color 0.2s;
+      /* anima suavemente a mudança de cor da borda */
+    }
+
+    input:focus {
+      /* :focus é a pseudo-classe ativada quando o campo está selecionado */
+      border-color: #4f46e5;
+      /* muda a borda para roxo ao focar no campo */
+    }
+
+    button {
+      /* estilo do botão de calcular */
+      width: 100%;
+      /* ocupa toda a largura */
+      padding: 11px;
+      /* espaço interno */
+      background-color: #4f46e5;
+      /* fundo roxo */
+      color: #ffffff;
+      /* texto branco */
+      border: none;
+      /* remove borda padrão do botão */
+      border-radius: 8px;
+      /* cantos arredondados */
+      font-size: 1rem;
+      /* tamanho da fonte */
+      font-weight: bold;
+      /* texto em negrito */
+      cursor: pointer;
+      /* muda o cursor para mãozinha ao passar sobre o botão */
+      margin-top: 0.5rem;
+      /* espaço acima do botão */
+      transition: background-color 0.2s;
+      /* anima a mudança de cor ao hover */
+    }
+
+    button:hover {
+      /* :hover é ativado quando o mouse passa sobre o botão */
+      background-color: #4338ca;
+      /* roxo mais escuro para dar feedback visual */
+    }
+
+    #resultado {
+      /* seleciona o elemento com id="resultado" */
+      display: none;
+      /* começa escondido — só aparece após o cálculo */
+    }
+
+    .resultado-linha {
+      /* linha de cada aluno no resultado */
+      display: flex;
+      /* lado a lado */
+      justify-content: space-between;
+      /* nome à esquerda, nota à direita */
+      align-items: center;
+      /* centraliza verticalmente */
+      padding: 7px 0;
+      /* espaço vertical */
+      border-bottom: 1px solid #f0f0f0;
+      /* linha divisória fina */
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      /* badge é a etiqueta colorida de aprovado/reprovado */
+      font-size: 0.72rem;
+      /* fonte pequena */
+      padding: 2px 8px;
+      /* espaço interno compacto */
+      border-radius: 4px;
+      /* levemente arredondado */
+      font-weight: bold;
+      margin-left: 8px;
+      /* espaço à esquerda do badge */
+    }
+
+    .badge-aprovado {
+      /* badge verde para aprovado */
+      background-color: #dcfce7;
+      /* fundo verde claro */
+      color: #166534;
+      /* texto verde escuro */
+    }
+
+    .badge-reprovado {
+      /* badge vermelho para reprovado */
+      background-color: #fee2e2;
+      /* fundo vermelho claro */
+      color: #991b1b;
+      /* texto vermelho escuro */
+    }
+
+    .media-geral-box {
+      /* caixa de destaque da média geral */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e0e0e0;
+      /* linha separadora acima */
+    }
+
+    .media-geral-label {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .media-geral-valor {
+      /* número grande da média geral */
+      font-size: 2rem;
+      /* fonte grande para destaque */
+      font-weight: bold;
+      color: #1a1a2e;
+    }
+
+    .situacao-turma {
+      /* caixa de situação geral da turma */
+      margin-top: 0.75rem;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    /* Três classes para as três situações possíveis da turma */
+
+    .situacao-otima {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+
+    .situacao-regular {
+      background-color: #fef9c3;
+      color: #854d0e;
+    }
+
+    .situacao-baixa {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- <body> é onde fica todo o conteúdo visível da página -->
+
+  <div class="container">
+    <!-- div é um contêiner genérico sem significado semântico.
+         A classe "container" aplica os estilos definidos no CSS acima -->
+
+    <h1>Média de Alunos</h1>
+    <!-- Título principal da página. h1 = hierarquia mais alta de título -->
+
+    <p class="subtitulo">Informe o nome e a nota de cada aluno (0 a 10)</p>
+    <!-- Parágrafo com instrução ao usuário -->
+
+    <div class="card">
+      <!-- Card branco que envolve os campos de entrada -->
+
+      <div id="alunos-container">
+        <!-- Este div será preenchido dinamicamente pelo JavaScript.
+             O id="alunos-container" permite que o JS encontre este elemento -->
+      </div>
+
+      <button onclick="calcularMedia()">
+        <!-- <button> cria um botão clicável.
+             onclick="calcularMedia()" chama a função JS quando clicado -->
+        Calcular média
+      </button>
+
+    </div>
+    <!-- Fim do card de entrada -->
+
+    <div id="resultado" class="card">
+      <!-- Este card começa escondido (display: none no CSS).
+           Será exibido pelo JavaScript após o cálculo -->
+
+      <p style="font-size: 0.8rem; color: #888; margin: 0 0 0.5rem 0;">
+        Resultado da turma
+        <!-- Rótulo do painel de resultado -->
+      </p>
+
+      <div id="lista-resultado">
+        <!-- Aqui o JavaScript vai inserir as linhas de cada aluno com sua nota -->
+      </div>
+
+      <div class="media-geral-box">
+        <span class="media-geral-label">Média geral da turma</span>
+        <span id="media-geral" class="media-geral-valor">
+          <!-- O JavaScript vai preencher este elemento com o número da média -->
+        </span>
+      </div>
+
+      <div id="situacao-turma" class="situacao-turma">
+        <!-- O JavaScript vai preencher este elemento com a situação da turma
+             e também vai trocar a classe CSS para mudar a cor -->
+      </div>
+
+    </div>
+    <!-- Fim do card de resultado -->
+
+  </div>
+  <!-- Fim do .container -->
+
+  <script>
+    /* ============================================================
+       JAVASCRIPT
+       JavaScript é a linguagem que dá comportamento e interatividade
+       à página. Ele roda no navegador do usuário.
+    ============================================================ */
+
+    /* -------------------------------------------------------
+       PASSO 1: Definir os dados iniciais (array de nomes)
+    ------------------------------------------------------- */
+
+    var nomes = ["Aluno 1", "Aluno 2", "Aluno 3", "Aluno 4", "Aluno 5"];
+    /* Array (lista) com os placeholders padrão para cada aluno.
+       Arrays em JS usam colchetes [] e os itens são separados por vírgula.
+       Índices começam em 0: nomes[0] = "Aluno 1", nomes[4] = "Aluno 5" */
+
+    /* -------------------------------------------------------
+       PASSO 2: Selecionar o elemento HTML onde vamos inserir os campos
+    ------------------------------------------------------- */
+
+    var container = document.getElementById("alunos-container");
+    /* document é o objeto que representa toda a página HTML.
+       getElementById busca um elemento pelo seu id.
+       Estamos guardando a referência ao div#alunos-container na variável container */
+
+    /* -------------------------------------------------------
+       PASSO 3: Criar os campos de nome e nota dinamicamente com forEach
+    ------------------------------------------------------- */
+
+    nomes.forEach(function(nome, i) {
+      /* forEach percorre cada item do array nomes.
+         A cada iteração:
+           - nome  = o valor atual do array (ex: "Aluno 1")
+           - i     = o índice atual (0, 1, 2, 3, 4) */
+
+      /* --- Criar a linha que agrupa nome + nota --- */
+      var linha = document.createElement("div");
+      /* createElement cria um novo elemento HTML, neste caso um <div> */
+      linha.className = "aluno-linha";
+      /* className define a classe CSS do elemento criado */
+
+      /* --- Criar o campo de texto para o nome --- */
+      var inputNome = document.createElement("input");
+      /* Cria um elemento <input> */
+      inputNome.type = "text";
+      /* Define o tipo do input como texto */
+      inputNome.placeholder = nome;
+      /* placeholder é o texto cinza que aparece quando o campo está vazio */
+      inputNome.id = "nome-" + i;
+      /* Define um id único: "nome-0", "nome-1", ..., "nome-4"
+         A concatenação com + une a string "nome-" com o número i */
+
+      /* --- Criar o campo numérico para a nota --- */
+      var inputNota = document.createElement("input");
+      inputNota.type = "number";
+      /* type="number" aceita apenas números e exibe controles de + e - */
+      inputNota.placeholder = "Nota";
+      inputNota.id = "nota-" + i;
+      /* id único: "nota-0", "nota-1", ..., "nota-4" */
+      inputNota.min = 0;
+      /* valor mínimo permitido pelo navegador */
+      inputNota.max = 10;
+      /* valor máximo permitido pelo navegador */
+      inputNota.step = 0.1;
+      /* step define o incremento: permite decimais como 7.5, 8.3 */
+
+      /* --- Montar a estrutura e adicionar ao DOM --- */
+      linha.appendChild(inputNome);
+      /* appendChild adiciona inputNome como filho de linha */
+      linha.appendChild(inputNota);
+      /* adiciona inputNota também como filho de linha */
+      container.appendChild(linha);
+      /* adiciona a linha inteira dentro do div#alunos-container */
+
+    });
+    /* Fim do forEach — ao fim do loop, os 5 alunos estarão no HTML */
+
+    /* -------------------------------------------------------
+       PASSO 4: Função de cálculo chamada ao clicar no botão
+    ------------------------------------------------------- */
+
+    function calcularMedia() {
+      /* function declara uma função reutilizável.
+         Esta função é chamada pelo onclick do <button> no HTML */
+
+      /* --- Variáveis que vão acumular os dados durante o loop --- */
+
+      var alunos = [];
+      /* Array vazio que vai guardar objetos com { nome, nota } de cada aluno válido */
+
+      var somaNotas = 0;
+      /* Acumulador da soma das notas. Começa em zero */
+
+      var totalValidos = 0;
+      /* Conta quantos alunos têm notas válidas */
+
+      var erros = [];
+      /* Array que vai guardar mensagens de erro caso algum campo esteja incorreto */
+
+      /* -------------------------------------------------------
+         PASSO 5: Loop para ler e validar os campos dos alunos
+      ------------------------------------------------------- */
+
+      for (var i = 0; i < 5; i++) {
+        /* for é a estrutura de repetição mais comum.
+           Sintaxe: for (inicialização; condição; incremento)
+           - var i = 0       → começa com i valendo 0
+           - i < 5           → continua enquanto i for menor que 5
+           - i++             → incrementa i em 1 a cada iteração (i++ = i = i + 1)
+           Resultado: i assume os valores 0, 1, 2, 3, 4 */
+
+        /* --- Ler o valor do campo nome do aluno i --- */
+        var campoNome = document.getElementById("nome-" + i);
+        /* Busca o input de nome pelo id "nome-0", "nome-1", etc. */
+
+        var nomeDigitado = campoNome.value.trim();
+        /* .value pega o texto digitado no campo
+           .trim() remove espaços em branco no início e fim do texto */
+
+        var nomeExibir = nomeDigitado !== "" ? nomeDigitado : "Aluno " + (i + 1);
+        /* Operador ternário: condição ? valor_se_verdadeiro : valor_se_falso
+           Se o usuário digitou um nome, usa ele; senão usa "Aluno 1", "Aluno 2", etc.
+           i + 1 porque i começa em 0, mas queremos exibir "Aluno 1", não "Aluno 0" */
+
+        /* --- Ler o valor do campo nota do aluno i --- */
+        var campoNota = document.getElementById("nota-" + i);
+        var notaBruta = campoNota.value;
+        /* .value retorna sempre uma string (texto), mesmo que o tipo seja number */
+
+        /* --- Validar se a nota foi preenchida --- */
+        if (notaBruta === "") {
+          /* === verifica igualdade estrita (valor E tipo iguais) */
+          erros.push(nomeExibir + ": nota não informada");
+          /* .push() adiciona um item ao final do array */
+          continue;
+          /* continue pula para a próxima iteração do loop,
+             ignorando o restante do código abaixo para este aluno */
+        }
+
+        /* --- Converter a string para número decimal --- */
+        var nota = parseFloat(notaBruta);
+        /* parseFloat converte uma string em número decimal.
+           Ex: "7.5" → 7.5
+           Se a string não for um número, retorna NaN (Not a Number) */
+
+        /* --- Validar se é um número e está no intervalo correto --- */
+        if (isNaN(nota) || nota < 0 || nota > 10) {
+          /* isNaN(nota) retorna true se nota for NaN (não é número)
+             ||  significa OU — a condição é verdadeira se QUALQUER parte for verdadeira */
+          erros.push(nomeExibir + ": nota inválida (deve ser entre 0 e 10)");
+          continue;
+        }
+
+        /* --- Se chegou aqui, a nota é válida --- */
+        somaNotas = somaNotas + nota;
+        /* Acumula a nota na soma total. Pode ser escrito como: somaNotas += nota */
+
+        totalValidos = totalValidos + 1;
+        /* Conta mais um aluno válido. Pode ser escrito como: totalValidos++ */
+
+        alunos.push({ nome: nomeExibir, nota: nota });
+        /* Adiciona um objeto ao array alunos.
+           Objeto em JS usa chaves {}: { chave: valor, chave: valor }
+           Aqui: { nome: "Maria", nota: 8.5 } por exemplo */
+
+      }
+      /* Fim do for — todos os 5 alunos foram processados */
+
+      /* -------------------------------------------------------
+         PASSO 6: Verificar se há erros antes de exibir resultados
+      ------------------------------------------------------- */
+
+      if (erros.length > 0) {
+        /* .length retorna o número de itens no array
+           Se erros.length > 0, significa que tem pelo menos 1 erro */
+        alert("Por favor, corrija os seguintes campos:\n\n" + erros.join("\n"));
+        /* alert exibe uma caixa de diálogo com a mensagem
+           .join("\n") junta os itens do array em uma string, separados por linha */
+        return;
+        /* return interrompe a execução da função imediatamente */
+      }
+
+      if (totalValidos === 0) {
+        alert("Informe ao menos uma nota para calcular a média.");
+        return;
+      }
+
+      /* -------------------------------------------------------
+         PASSO 7: Calcular a média geral
+      ------------------------------------------------------- */
+
+      var mediaGeral = somaNotas / totalValidos;
+      /* Divisão simples: soma de todas as notas ÷ quantidade de alunos
+         Ex: (7 + 8 + 6 + 9 + 5) / 5 = 35 / 5 = 7.0 */
+
+      /* -------------------------------------------------------
+         PASSO 8: Preencher o painel de resultado com os dados
+      ------------------------------------------------------- */
+
+      var listaResultado = document.getElementById("lista-resultado");
+      listaResultado.innerHTML = "";
+      /* innerHTML = "" limpa qualquer conteúdo anterior da lista
+         Importante para não duplicar resultados se o botão for clicado mais de uma vez */
+
+      /* --- Loop para exibir cada aluno no resultado --- */
+      for (var j = 0; j < alunos.length; j++) {
+        /* Percorre o array alunos. Usamos j para não confundir com o i anterior */
+
+        var aluno = alunos[j];
+        /* aluno é o objeto { nome: "...", nota: ... } do índice j */
+
+        /* --- Determinar se o aluno está aprovado ou reprovado --- */
+        var aprovado = aluno.nota >= 5;
+        /* Expressão booleana: retorna true se nota >= 5, false caso contrário */
+
+        var textoBadge = aprovado ? "aprovado" : "reprovado";
+        /* Ternário: se aprovado for true → "aprovado", senão → "reprovado" */
+
+        var classeBadge = aprovado ? "badge badge-aprovado" : "badge badge-reprovado";
+        /* Escolhe a classe CSS correta para colorir o badge */
+
+        /* --- Criar a linha HTML do resultado --- */
+        var div = document.createElement("div");
+        div.className = "resultado-linha";
+
+        div.innerHTML =
+          '<span>' + aluno.nome + '</span>' +
+          '<span>' +
+            '<strong>' + aluno.nota.toFixed(1) + '</strong>' +
+            /* .toFixed(1) formata o número com 1 casa decimal: 8 → "8.0", 7.5 → "7.5" */
+            '<span class="' + classeBadge + '">' + textoBadge + '</span>' +
+          '</span>';
+        /* innerHTML permite inserir HTML como string dentro de um elemento */
+
+        listaResultado.appendChild(div);
+        /* Adiciona a linha ao div#lista-resultado */
+      }
+      /* Fim do loop de exibição dos alunos */
+
+      /* -------------------------------------------------------
+         PASSO 9: Exibir a média geral
+      ------------------------------------------------------- */
+
+      var spanMedia = document.getElementById("media-geral");
+      spanMedia.textContent = mediaGeral.toFixed(2);
+      /* textContent define o texto visível do elemento
+         .toFixed(2) formata com 2 casas decimais: 7.3333... → "7.33" */
+
+      /* -------------------------------------------------------
+         PASSO 10: Classificar e exibir a situação da turma
+      ------------------------------------------------------- */
+
+      var divSituacao = document.getElementById("situacao-turma");
+
+      if (mediaGeral >= 7) {
+        /* Se média >= 7: turma com bom desempenho */
+        divSituacao.textContent = "Turma com bom desempenho";
+        divSituacao.className = "situacao-turma situacao-otima";
+        /* className troca as classes CSS — isso muda a cor verde/amarelo/vermelho */
+      } else if (mediaGeral >= 5) {
+        /* else if: avaliado apenas se a condição anterior for false
+           Se média >= 5 e < 7: desempenho regular */
+        divSituacao.textContent = "Turma com desempenho regular";
+        divSituacao.className = "situacao-turma situacao-regular";
+      } else {
+        /* else: executado se nenhuma condição anterior for verdadeira
+           Ou seja, média < 5 */
+        divSituacao.textContent = "Turma com desempenho abaixo do esperado";
+        divSituacao.className = "situacao-turma situacao-baixa";
+      }
+
+      /* -------------------------------------------------------
+         PASSO 11: Exibir o painel de resultado (estava escondido)
+      ------------------------------------------------------- */
+
+      var painelResultado = document.getElementById("resultado");
+      painelResultado.style.display = "block";
+      /* .style.display = "block" desfaz o display: none do CSS,
+         tornando o elemento visível na página */
+
+    }
+    /* Fim da função calcularMedia() */
+
+  </script>
+  <!-- Fim do bloco JavaScript -->
+
+</body>
+</html>
